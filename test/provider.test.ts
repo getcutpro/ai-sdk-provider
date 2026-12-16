@@ -7,7 +7,16 @@ type Sent = { method: string; url: URL; body: string | FormData | undefined };
 const QUOTE = { credits: 21, model: "google/nano-banana-pro", kind: "image", mode: "text", resolution: "2k", seconds: null, aspect_ratio: "1:1", audio: null, warnings: [] };
 
 function generation(status: "processing" | "ready" | "failed", extra: object = {}) {
-	return { id: "741", status, credits_charged: 21, seed: 7, error_code: null, output: null, outputs: [{ kind: "video", url: "https://files.example/preview", media_type: "video/mp4", bytes: 1, media_id: "9", file_name: null }], ...extra };
+	return {
+		id: "741",
+		status,
+		credits_charged: 21,
+		seed: 7,
+		error_code: null,
+		output: null,
+		outputs: [{ kind: "video", url: "https://files.example/preview", media_type: "video/mp4", bytes: 1, media_id: "9", file_name: null }],
+		...extra,
+	};
 }
 
 // Answers by route, so the order of requests the AI SDK makes does not matter.

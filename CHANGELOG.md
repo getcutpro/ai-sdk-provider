@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-16)
+
+- No changes to the API or behavior. This release only reformats the README tables and the source code.
+
 ## 0.2.0 (2026-11-16)
 
 - Requires Node.js 20.3 or newer; Node 18 is no longer supported.

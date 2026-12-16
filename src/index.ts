@@ -18,7 +18,7 @@ import {
 } from "@ai-sdk/provider";
 import { CutPro, CutProError, type AspectRatio, type CreateGenerationRequest, type CutProOptions, type Generation, type GenerationMode } from "@cutpro/sdk";
 
-const USER_AGENT = "cutpro-ai-sdk/0.2.0";
+const USER_AGENT = "cutpro-ai-sdk/0.2.1";
 
 export { CutProError };
 
@@ -49,12 +49,7 @@ export type CutProVideoModelId =
 	| "minimax/h3"
 	| (string & {});
 
-export type CutProSpeechModelId =
-	| "google/gemini-3.1-flash-tts"
-	| "google/gemini-2.5-flash-tts"
-	| "minimax/speech-2.8-hd"
-	| "elevenlabs/v3"
-	| (string & {});
+export type CutProSpeechModelId = "google/gemini-3.1-flash-tts" | "google/gemini-2.5-flash-tts" | "minimax/speech-2.8-hd" | "elevenlabs/v3" | (string & {});
 
 /** Additional `POST /generations` fields passed through `providerOptions.cutpro`. */
 export type CutProProviderOptions = Omit<CreateGenerationRequest, "prompt">;
@@ -95,7 +90,9 @@ async function imageInputs(context: Context, files: MediaFile[], signal: AbortSi
 	const urls = files.flatMap((file) => (file.type === "url" ? [file.url] : []));
 	if (urls.length === files.length) return { image_urls: urls };
 	const uploads = files.map((file) =>
-		file.type === "url" ? context.client.media.upload({ url: file.url }, { signal }) : context.client.media.upload(new Blob([bytesOf(file.data)], { type: file.mediaType }), { signal, filename: "input" }),
+		file.type === "url"
+			? context.client.media.upload({ url: file.url }, { signal })
+			: context.client.media.upload(new Blob([bytesOf(file.data)], { type: file.mediaType }), { signal, filename: "input" }),
 	);
 	return { image_ids: (await Promise.all(uploads)).map((media) => media.id) };
 }
@@ -221,7 +218,12 @@ class CutProVideoModel implements VideoModelV4 {
 			...cutproOptions(options.providerOptions),
 		};
 		const generation = await this.context.client.generations.create(request, { signal: options.abortSignal, headers: definedHeaders(options.headers) });
-		return { operation: generation.id, warnings, providerMetadata: { [PROVIDER]: { id: generation.id, credits: generation.credits_charged } }, response: response(this.modelId) };
+		return {
+			operation: generation.id,
+			warnings,
+			providerMetadata: { [PROVIDER]: { id: generation.id, credits: generation.credits_charged } },
+			response: response(this.modelId),
+		};
 	}
 
 	async doStatus(options: { operation: JSONValue; abortSignal?: AbortSignal; headers?: Record<string, string | undefined> }): Promise<VideoModelV4OperationStatusResult> {
@@ -246,7 +248,10 @@ function definedHeaders(headers: Record<string, string | undefined> | undefined)
 }
 
 export function createCutPro(settings: CutProProviderSettings = {}): CutProProvider {
-	const context = (): Context => ({ client: new CutPro({ ...settings, headers: { "User-Agent": USER_AGENT, ...settings.headers } }), fetch: settings.fetch ?? ((input, init) => fetch(input, init)) });
+	const context = (): Context => ({
+		client: new CutPro({ ...settings, headers: { "User-Agent": USER_AGENT, ...settings.headers } }),
+		fetch: settings.fetch ?? ((input, init) => fetch(input, init)),
+	});
 	const image = (modelId: string) => new CutProImageModel(modelId, context());
 	const speech = (modelId: string) => new CutProSpeechModel(modelId, context());
 	const video = (modelId: string) => new CutProVideoModel(modelId, context());

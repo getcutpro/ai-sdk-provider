@@ -72,18 +72,18 @@ Voice ids per model are in `GET https://api.cut.pro/api/v1/models?id=google/gemi
 
 ## What maps to what
 
-| AI SDK | Cut.Pro |
-|---|---|
-| `prompt` | `prompt` |
-| `aspectRatio` | `aspect_ratio` (`21:9`, `16:9`, `3:2`, `4:3`, `5:4`, `1:1`, `4:5`, `3:4`, `2:3`, `9:16`) |
-| `resolution: "1280x720"` (video) | `resolution: "720p"` |
-| `duration` | `seconds` |
-| `generateAudio` | `audio` |
-| `seed` | `seed` |
-| image `prompt.images` | `mode: "references"` with `image_urls` (bytes are uploaded first) |
-| video `prompt.image` / `frameImages` / `inputReferences` | `mode: "image"` / `"frames"` / `"references"` |
-| `voice` | `voice` |
-| `providerOptions.cutpro` | any other field of `POST /generations`: `resolution`, `mode`, `preset`, `options`, `audio_urls`, `video_id`, `webhook_url`, `credits` |
+| AI SDK                                                   | Cut.Pro                                                                                                                               |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `prompt`                                                 | `prompt`                                                                                                                              |
+| `aspectRatio`                                            | `aspect_ratio` (`21:9`, `16:9`, `3:2`, `4:3`, `5:4`, `1:1`, `4:5`, `3:4`, `2:3`, `9:16`)                                              |
+| `resolution: "1280x720"` (video)                         | `resolution: "720p"`                                                                                                                  |
+| `duration`                                               | `seconds`                                                                                                                             |
+| `generateAudio`                                          | `audio`                                                                                                                               |
+| `seed`                                                   | `seed`                                                                                                                                |
+| image `prompt.images`                                    | `mode: "references"` with `image_urls` (bytes are uploaded first)                                                                     |
+| video `prompt.image` / `frameImages` / `inputReferences` | `mode: "image"` / `"frames"` / `"references"`                                                                                         |
+| `voice`                                                  | `voice`                                                                                                                               |
+| `providerOptions.cutpro`                                 | any other field of `POST /generations`: `resolution`, `mode`, `preset`, `options`, `audio_urls`, `video_id`, `webhook_url`, `credits` |
 
 Not supported (a warning is returned): image `size` and `mask`, video `fps`, speech `speed`, `instructions`, `language` and formats other than MP3. Each call generates one image or video: `n: 4` makes four generations.
 
@@ -106,11 +106,11 @@ const cutpro = createCutPro({
 
 ## Models
 
-| Kind | Model ids |
-|---|---|
+| Kind  | Model ids                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Video | [`bytedance/seedance-2.5`](https://cut.pro/en/models/seedance-2-5), [`alibaba/wan-3`](https://cut.pro/en/models/wan-3), [`kling/kling-o3-pro`](https://cut.pro/en/models/kling-o3-pro), [`google/veo-3.1`](https://cut.pro/en/models/veo-3-1), [`google/gemini-omni-flash-1.1`](https://cut.pro/en/models/gemini-omni-flash-1-1), [`xai/grok-imagine-video-1.5`](https://cut.pro/en/models/grok-imagine-video-1-5), [`minimax/h3`](https://cut.pro/en/models/h3) |
-| Image | [`google/nano-banana-pro`](https://cut.pro/en/models/nano-banana-pro), [`bytedance/seedream-5-pro`](https://cut.pro/en/models/seedream-5-pro), [`alibaba/qwen-image-3-pro`](https://cut.pro/en/models/qwen-image-3-pro), [`openai/gpt-image-2.5`](https://cut.pro/en/models/gpt-image-2-5), [`xai/grok-imagine-image-2`](https://cut.pro/en/models/grok-imagine-image-2) |
-| Voice | [`google/gemini-3.1-flash-tts`](https://cut.pro/en/models/gemini-3-1-flash-tts), [`minimax/speech-2.8-hd`](https://cut.pro/en/models/speech-2-8-hd) |
+| Image | [`google/nano-banana-pro`](https://cut.pro/en/models/nano-banana-pro), [`bytedance/seedream-5-pro`](https://cut.pro/en/models/seedream-5-pro), [`alibaba/qwen-image-3-pro`](https://cut.pro/en/models/qwen-image-3-pro), [`openai/gpt-image-2.5`](https://cut.pro/en/models/gpt-image-2-5), [`xai/grok-imagine-image-2`](https://cut.pro/en/models/grok-imagine-image-2)                                                                                         |
+| Voice | [`google/gemini-3.1-flash-tts`](https://cut.pro/en/models/gemini-3-1-flash-tts), [`minimax/speech-2.8-hd`](https://cut.pro/en/models/speech-2-8-hd)                                                                                                                                                                                                                                                                                                              |
 
 Any other image, video or voice model id from the [catalog](https://cut.pro/en/models) works too.
 
