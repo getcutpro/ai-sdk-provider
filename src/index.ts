@@ -18,7 +18,7 @@ import {
 } from "@ai-sdk/provider";
 import { CutPro, CutProError, type AspectRatio, type CreateGenerationRequest, type CutProOptions, type Generation, type GenerationMode } from "@cutpro/sdk";
 
-const USER_AGENT = "cutpro-ai-sdk/0.2.1";
+const USER_AGENT = "cutpro-ai-sdk/0.2.2";
 
 export { CutProError };
 

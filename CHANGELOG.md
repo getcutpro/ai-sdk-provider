@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-31)
+
+- Updated the `@cutpro/sdk` dependency from `^0.1.2` to `^0.4.0`.
+
 ## 0.2.1 (2026-12-16)
 
 - No changes to the API or behavior. This release only reformats the README tables and the source code.
