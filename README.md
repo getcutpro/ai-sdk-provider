@@ -2,13 +2,27 @@
 
 [![CI](https://github.com/getcutpro/ai-sdk-provider/actions/workflows/ci.yml/badge.svg)](https://github.com/getcutpro/ai-sdk-provider/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@cutpro/ai-sdk-provider)](https://www.npmjs.com/package/@cutpro/ai-sdk-provider) [![license](https://img.shields.io/npm/l/@cutpro/ai-sdk-provider)](LICENSE)
 
-Community provider for the [AI SDK](https://ai-sdk.dev) (`ai` 7). One Cut.Pro key gives `generateImage`, `generateSpeech` and `experimental_generateVideo` access to Seedance 2.5, Wan 3, Kling O3, Veo 3.1, Gemini Omni Flash, Nano Banana Pro, Seedream 5, Qwen Image, GPT Image, Grok Imagine, MiniMax and Gemini TTS voices. Priced per second of video, per image or per 1,000 characters, in reais and dollars: see the [live price list](https://cut.pro/en/models). Pay with Pix or card; companies get an invoice.
+Community provider for the [AI SDK](https://ai-sdk.dev) (`ai` 7). One Cut.Pro key gives `generateText`, `streamText`, `embed`, `generateImage`, `generateSpeech` and `experimental_generateVideo` access to Seedance 2.5, Wan 3, Kling O3, Veo 3.1, Gemini Omni Flash, Nano Banana Pro, Seedream 5, Qwen Image, GPT Image, Grok Imagine, MiniMax and Gemini TTS voices. Priced per second of video, per image or per 1,000 characters, in reais and dollars: see the [live price list](https://cut.pro/en/models). Pay with Pix or card; companies get an invoice.
 
 ```bash
 npm install ai @cutpro/ai-sdk-provider
 ```
 
 Create a key at [cut.pro/studio/me/api-keys](https://cut.pro/studio/me/api-keys) (every account starts with free credits) and set `CUTPRO_API_KEY`.
+
+## Chat: `generateText` and `streamText`
+
+```ts
+import { embed, streamText } from "ai";
+import { cutpro } from "@cutpro/ai-sdk-provider";
+
+const { textStream } = streamText({ model: cutpro("anthropic/claude-sonnet-5-5"), prompt: "Write three titles for a video about coffee." });
+for await (const text of textStream) process.stdout.write(text);
+
+const { embedding } = await embed({ model: cutpro.embedding("baai/bge-m3"), value: "He finally beat the final boss" });
+```
+
+Tools and structured output work where the model supports them. Ids are at [cut.pro/en/models](https://cut.pro/en/models?type=text).
 
 ## Image: Nano Banana Pro with `generateImage`
 

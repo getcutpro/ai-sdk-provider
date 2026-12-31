@@ -1,7 +1,7 @@
 {
 	"name": "@cutpro/ai-sdk-provider",
-	"version": "0.2.2",
-	"description": "Cut.Pro provider for the Vercel AI SDK: generateImage, generateSpeech and experimental_generateVideo with Seedance, Wan, Kling, Veo, Nano Banana, Seedream, GPT Image and Gemini TTS",
+	"version": "0.3.0",
+	"description": "Cut.Pro provider for the Vercel AI SDK: chat, embeddings, images, voices and videos with Claude, Seedance, Wan, Kling, Veo, Nano Banana, Seedream, GPT Image and Gemini TTS",
 	"license": "MIT",
 	"author": "Cut.Pro",
 	"homepage": "https://github.com/getcutpro/ai-sdk-provider#readme",
@@ -28,7 +28,10 @@
 		"nano-banana",
 		"seedream",
 		"gpt-image",
-		"gemini-tts"
+		"gemini-tts",
+		"generateText",
+		"streamText",
+		"embed"
 	],
 	"type": "module",
 	"sideEffects": false,
@@ -64,8 +67,9 @@
 		"prepublishOnly": "npm run typecheck && npm test && npm run build"
 	},
 	"dependencies": {
+		"@ai-sdk/openai-compatible": "^3.0.112",
 		"@ai-sdk/provider": "^4.0.38",
-		"@cutpro/sdk": "^0.4.0"
+		"@cutpro/sdk": "^0.5.0"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.6",

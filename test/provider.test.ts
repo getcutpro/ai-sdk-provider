@@ -1,4 +1,4 @@
-import { experimental_generateVideo, generateImage, generateSpeech } from "ai";
+import { embed, experimental_generateVideo, generateImage, generateSpeech, generateText, streamText } from "ai";
 import { describe, expect, it } from "vitest";
 import { createCutPro } from "../src/index";
 
@@ -37,6 +37,29 @@ function mockApi(routes: Record<string, Array<object | Uint8Array>>) {
 const bodyOf = (sent: Sent[], path: string) => JSON.parse(String(sent.find((request) => request.url.pathname === `/api/v1${path}` && request.method === "POST")?.body));
 
 describe("cutpro provider", () => {
+	it("chats, streams and embeds with the same key", async () => {
+		const seen: Array<{ path: string; key: string | null; model: string }> = [];
+		const fetcher: typeof fetch = async (input, init) => {
+			const url = new URL(String(input));
+			const body = JSON.parse(String(init?.body));
+			seen.push({ path: url.pathname, key: new Headers(init?.headers).get("x-api-key"), model: body.model });
+			const usage = { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 };
+			if (url.pathname.endsWith("/embeddings")) return Response.json({ id: "embd-1", object: "list", model: body.model, data: [{ object: "embedding", index: 0, embedding: [0.1, 0.2] }], usage });
+			const answer = { id: "chatcmpl-1", created: 1, model: body.model };
+			if (!body.stream) {
+				return Response.json({ ...answer, object: "chat.completion", choices: [{ index: 0, message: { role: "assistant", content: "Boss down" }, finish_reason: "stop" }], usage });
+			}
+			const chunks = ["Boss", " down"].map((content) => `data: ${JSON.stringify({ ...answer, object: "chat.completion.chunk", choices: [{ index: 0, delta: { content } }] })}\n\n`);
+			return new Response(`${chunks.join("")}data: [DONE]\n\n`, { headers: { "Content-Type": "text/event-stream" } });
+		};
+		const cutpro = createCutPro({ apiKey: "key", fetch: fetcher });
+		expect((await generateText({ model: cutpro("anthropic/claude-sonnet-5-5"), prompt: "a title" })).text).toBe("Boss down");
+		expect(await streamText({ model: cutpro.chat("anthropic/claude-sonnet-5-5"), prompt: "a title" }).text).toBe("Boss down");
+		expect((await embed({ model: cutpro.embedding("baai/bge-m3"), value: "boss" })).embedding).toEqual([0.1, 0.2]);
+		expect(seen.map((request) => request.path)).toEqual(["/api/v1/chat/completions", "/api/v1/chat/completions", "/api/v1/embeddings"]);
+		expect(new Set(seen.map((request) => request.key))).toEqual(new Set(["key"]));
+	});
+
 	it("generateImage quotes, creates, waits and returns the downloaded bytes", async () => {
 		const { fetcher, sent } = mockApi({
 			"POST /generations/quote": [QUOTE],

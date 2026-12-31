@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-31)
+
+- Added chat through `generateText` and `streamText` (for example `cutpro("anthropic/claude-sonnet-5-5")`), with tools and structured output where the model supports them.
+- Added embeddings through `embed` with `cutpro.embedding(...)`, such as `baai/bge-m3`, using the same API key.
+- A failed result download now releases its connection before throwing `DOWNLOAD_FAILED`.
+
 ## 0.2.2 (2026-12-31)
 
 - Updated the `@cutpro/sdk` dependency from `^0.1.2` to `^0.4.0`.

@@ -1,10 +1,12 @@
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import {
-	NoSuchModelError,
+	type EmbeddingModelV4,
 	type ImageModelV4,
 	type ImageModelV4CallOptions,
 	type ImageModelV4Result,
 	type JSONObject,
 	type JSONValue,
+	type LanguageModelV4,
 	type ProviderV4,
 	type SharedV4Warning,
 	type SpeechModelV4,
@@ -18,7 +20,8 @@ import {
 } from "@ai-sdk/provider";
 import { CutPro, CutProError, type AspectRatio, type CreateGenerationRequest, type CutProOptions, type Generation, type GenerationMode } from "@cutpro/sdk";
 
-const USER_AGENT = "cutpro-ai-sdk/0.2.2";
+const API_URL = "https://api.cut.pro/api/v1";
+const USER_AGENT = "cutpro-ai-sdk/0.3.0";
 
 export { CutProError };
 
@@ -51,12 +54,21 @@ export type CutProVideoModelId =
 
 export type CutProSpeechModelId = "google/gemini-3.1-flash-tts" | "google/gemini-2.5-flash-tts" | "minimax/speech-2.8-hd" | "elevenlabs/v3" | (string & {});
 
+export type CutProChatModelId = "anthropic/claude-sonnet-5-5" | (string & {});
+
+export type CutProEmbeddingModelId = "baai/bge-m3" | (string & {});
+
 /** Additional `POST /generations` fields passed through `providerOptions.cutpro`. */
 export type CutProProviderOptions = Omit<CreateGenerationRequest, "prompt">;
 
 export type CutProProviderSettings = CutProOptions;
 
 export interface CutProProvider extends ProviderV4 {
+	(modelId: CutProChatModelId): LanguageModelV4;
+	chat(modelId: CutProChatModelId): LanguageModelV4;
+	languageModel(modelId: CutProChatModelId): LanguageModelV4;
+	embedding(modelId: CutProEmbeddingModelId): EmbeddingModelV4;
+	embeddingModel(modelId: CutProEmbeddingModelId): EmbeddingModelV4;
 	image(modelId: CutProImageModelId): ImageModelV4;
 	imageModel(modelId: CutProImageModelId): ImageModelV4;
 	speech(modelId: CutProSpeechModelId): SpeechModelV4;
@@ -81,7 +93,11 @@ function cutproOptions(providerOptions: Record<string, JSONObject> | undefined):
 }
 
 function bytesOf(data: string | Uint8Array): Uint8Array<ArrayBuffer> {
-	return typeof data === "string" ? Uint8Array.from(atob(data), (char) => char.charCodeAt(0)) : new Uint8Array(data);
+	if (typeof data !== "string") return new Uint8Array(data);
+	const binary = atob(data);
+	const bytes = new Uint8Array(binary.length);
+	for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+	return bytes;
 }
 
 // Upload every input when any file lacks a URL to preserve reference order in `image_ids`.
@@ -100,7 +116,11 @@ async function imageInputs(context: Context, files: MediaFile[], signal: AbortSi
 async function downloadBytes(context: Context, generation: Generation, signal: AbortSignal | undefined): Promise<Uint8Array> {
 	const { url } = await context.client.generations.download(generation.id, { signal });
 	const response = await context.fetch(url, { signal });
-	if (!response.ok) throw new CutProError("DOWNLOAD_FAILED", response.status, { id: generation.id });
+	if (!response.ok) {
+		// An unread body holds its connection.
+		await response.body?.cancel();
+		throw new CutProError("DOWNLOAD_FAILED", response.status, { id: generation.id });
+	}
 	return new Uint8Array(await response.arrayBuffer());
 }
 
@@ -255,21 +275,33 @@ export function createCutPro(settings: CutProProviderSettings = {}): CutProProvi
 	const image = (modelId: string) => new CutProImageModel(modelId, context());
 	const speech = (modelId: string) => new CutProSpeechModel(modelId, context());
 	const video = (modelId: string) => new CutProVideoModel(modelId, context());
-	return {
-		specificationVersion: "v4",
+	// Built on use: the key is read from the environment then, not when the module loads.
+	const text = () => {
+		const { apiKey = process.env.CUTPRO_API_KEY, baseURL = API_URL, workspaceId } = settings;
+		if (!apiKey) throw new CutProError("API_KEY_MISSING", 0);
+		return createOpenAICompatible({
+			name: PROVIDER,
+			baseURL,
+			fetch: settings.fetch,
+			supportsStructuredOutputs: true,
+			headers: { "User-Agent": USER_AGENT, "X-Api-Key": apiKey, ...(workspaceId ? { "X-Workspace-Id": workspaceId } : {}), ...settings.headers },
+		});
+	};
+	const chat = (modelId: string) => text().chatModel(modelId);
+	const embedding = (modelId: string) => text().embeddingModel(modelId);
+	return Object.assign((modelId: string) => chat(modelId), {
+		specificationVersion: "v4" as const,
+		chat,
+		languageModel: chat,
+		embedding,
+		embeddingModel: embedding,
 		image,
 		imageModel: image,
 		speech,
 		speechModel: speech,
 		video,
 		videoModel: video,
-		languageModel(modelId) {
-			throw new NoSuchModelError({ modelId, modelType: "languageModel" });
-		},
-		embeddingModel(modelId) {
-			throw new NoSuchModelError({ modelId, modelType: "embeddingModel" });
-		},
-	};
+	});
 }
 
 export const cutpro = createCutPro();
