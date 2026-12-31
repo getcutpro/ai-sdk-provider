@@ -21,7 +21,7 @@ import {
 import { CutPro, CutProError, type AspectRatio, type CreateGenerationRequest, type CutProOptions, type Generation, type GenerationMode } from "@cutpro/sdk";
 
 const API_URL = "https://api.cut.pro/api/v1";
-const USER_AGENT = "cutpro-ai-sdk/0.3.0";
+const USER_AGENT = "cutpro-ai-sdk/0.3.1";
 
 export { CutProError };
 

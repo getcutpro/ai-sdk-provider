@@ -44,12 +44,20 @@ describe("cutpro provider", () => {
 			const body = JSON.parse(String(init?.body));
 			seen.push({ path: url.pathname, key: new Headers(init?.headers).get("x-api-key"), model: body.model });
 			const usage = { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 };
-			if (url.pathname.endsWith("/embeddings")) return Response.json({ id: "embd-1", object: "list", model: body.model, data: [{ object: "embedding", index: 0, embedding: [0.1, 0.2] }], usage });
+			if (url.pathname.endsWith("/embeddings"))
+				return Response.json({ id: "embd-1", object: "list", model: body.model, data: [{ object: "embedding", index: 0, embedding: [0.1, 0.2] }], usage });
 			const answer = { id: "chatcmpl-1", created: 1, model: body.model };
 			if (!body.stream) {
-				return Response.json({ ...answer, object: "chat.completion", choices: [{ index: 0, message: { role: "assistant", content: "Boss down" }, finish_reason: "stop" }], usage });
+				return Response.json({
+					...answer,
+					object: "chat.completion",
+					choices: [{ index: 0, message: { role: "assistant", content: "Boss down" }, finish_reason: "stop" }],
+					usage,
+				});
 			}
-			const chunks = ["Boss", " down"].map((content) => `data: ${JSON.stringify({ ...answer, object: "chat.completion.chunk", choices: [{ index: 0, delta: { content } }] })}\n\n`);
+			const chunks = ["Boss", " down"].map(
+				(content) => `data: ${JSON.stringify({ ...answer, object: "chat.completion.chunk", choices: [{ index: 0, delta: { content } }] })}\n\n`,
+			);
 			return new Response(`${chunks.join("")}data: [DONE]\n\n`, { headers: { "Content-Type": "text/event-stream" } });
 		};
 		const cutpro = createCutPro({ apiKey: "key", fetch: fetcher });

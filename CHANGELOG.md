@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (2026-12-31)
+
+- Updated the `@cutpro/sdk` dependency from `^0.5.0` to `^0.6.0`.
+
 ## 0.3.0 (2026-12-31)
 
 - Added chat through `generateText` and `streamText` (for example `cutpro("anthropic/claude-sonnet-5-5")`), with tools and structured output where the model supports them.
