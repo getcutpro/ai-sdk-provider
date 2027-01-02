@@ -99,7 +99,9 @@ describe("cutpro provider", () => {
 
 	it("generateImage uploads bytes before generating", async () => {
 		const { fetcher, sent } = mockApi({
-			"POST /generations/media": [{ id: "m1", kind: "image", seconds: null }],
+			"POST /generations/media/uploads": [{ upload_id: "7", upload_url: "https://files.example/put", expires_in: 60 }],
+			"PUT /put": [{}],
+			"POST /generations/media/uploads/7/complete": [{ id: "m1", kind: "image", seconds: null }],
 			"POST /generations/quote": [QUOTE],
 			"POST /generations": [generation("ready")],
 			"GET /generations/741/download": [{ url: "https://files.example/full.png" }],
@@ -107,7 +109,7 @@ describe("cutpro provider", () => {
 		});
 		const cutpro = createCutPro({ apiKey: "key", fetch: fetcher });
 		await generateImage({ model: cutpro.image("google/nano-banana-pro"), prompt: { text: "edit", images: [new Uint8Array([137, 80, 78, 71])] } });
-		expect(sent[0]?.body).toBeInstanceOf(FormData);
+		expect(bodyOf(sent, "/generations/media/uploads")).toEqual({ file_name: "input.png", file_size: 4 });
 		expect(bodyOf(sent, "/generations")).toMatchObject({ image_ids: ["m1"], mode: "references" });
 	});
 

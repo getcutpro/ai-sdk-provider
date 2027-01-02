@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 (2027-01-02)
+
+- Updated `@cutpro/sdk` to `^0.7.0`.
+- Image bytes passed to `generateImage` are now uploaded through a presigned upload URL (create, upload, complete) instead of a multipart form request. If you use a custom `fetch`, proxy or network allowlist, it must allow that upload URL.
+
 ## 0.3.1 (2026-12-31)
 
 - Updated the `@cutpro/sdk` dependency from `^0.5.0` to `^0.6.0`.
